@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programação - III Encontro Nacional Rede Colabora APS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- VARIÁVEIS DE CORES --- */
+        :root {
+            --cor-laranja: #ff6d00;
+            --cor-azul: #09747f;
+            --cor-verde: #025701;
+            --cor-cinza: #757575;
+            --cor-fundo: #f4f4f4;
+            --cor-texto: #333;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto);
+        }
+
+        /* --- CABEÇALHO --- */
+        header {
+            background-color: white;
+            color: var(--cor-azul);
+            text-align: center;
+            padding: 2rem 1rem;
+            border-bottom: 4px solid var(--cor-laranja);
+            position: relative;
+        }
+
+        .logo-img {
+            max-width: 250px;
+            height: auto;
+            margin-bottom: 15px;
+        }
+
+        header h1 { margin: 10px 0 0 0; font-size: 1.6rem; color: var(--cor-azul); }
+        header p { margin-top: 5px; color: #666; }
+
+        /* Botões */
+        .header-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn-update {
+            background-color: transparent;
+            border: 1px solid var(--cor-azul);
+            color: var(--cor-azul);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-update:hover {
+            background-color: var(--cor-azul);
+            color: white;
+        }
+
+        /* --- NAVEGAÇÃO --- */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            background-color: var(--cor-verde);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: white;
+            padding: 15px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+
+        .nav-btn:hover { background-color: rgba(255, 255, 255, 0.2); }
+        .nav-btn.active { background-color: var(--cor-laranja); }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+            min-height: 50vh;
+        }
+
+        .loading { text-align: center; margin-top: 50px; font-size: 1.2rem; color: var(--cor-azul); }
+
+        /* --- CARTÃO --- */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            overflow: hidden;
+            border-left: 5px solid #ccc;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header {
+            background-color: #f9f9f9;
+            padding: 10px 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body { padding: 15px; }
+        .card-time { color: #555; font-weight: bold; font-size: 0.9rem; }
+        .card-location { font-size: 0.9rem; color: #666; margin-top: 8px; display: flex; align-items: center; gap: 5px; }
+        .card-convidados { font-size: 0.85rem; color: #444; margin-top: 8px; padding: 8px 10px; background-color: #f0f7fa; border-radius: 4px; line-height: 1.5; }
+
+        details { margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+        summary { cursor: pointer; color: var(--cor-laranja); font-weight: bold; font-size: 0.9rem; list-style: none; }
+        summary::after { content: "mais detalhes"; }
+        details[open] summary::after { content: "menos detalhes"; }
+        .detalhes-texto { margin-top: 10px; font-size: 0.9rem; color: #444; background-color: #fff8e1; padding: 10px; border-radius: 4px; }
+
+        .card-tag { padding: 4px 10px; border-radius: 12px; font-size: 0.7rem; text-transform: uppercase; color: white; font-weight: bold; }
+
+        /* --- ESTILOS EXCLUSIVOS PARA O PDF (Invisíveis na tela) --- */
+        #pdf-template { display: none; font-family: 'Roboto', sans-serif; padding: 10px; background: white; }
+        .pdf-grid { display: flex; gap: 15px; align-items: flex-start; }
+        .pdf-col { flex: 1; border: 1px solid #ddd; border-radius: 5px; padding: 10px; }
+        .pdf-col h2 { font-size: 1.2rem; color: var(--cor-verde); text-align: center; border-bottom: 2px solid var(--cor-laranja); padding-bottom: 5px; }
+        .pdf-item { margin-bottom: 12px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .pdf-item b { font-size: 0.85rem; color: var(--cor-azul); display: block; }
+        .pdf-item span { font-size: 0.75rem; color: #666; }
+        .pdf-item span b { font-size: inherit; color: inherit; display: inline; font-style: normal; }
+        .pdf-item p { font-size: 0.8rem; margin: 3px 0; font-weight: bold; }
+
+        footer { text-align: center; padding: 20px; font-size: 0.8rem; color: #777; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <img src="https://colaboraaps.ensp.fiocruz.br/wp-content/uploads/2025/10/source_Logo-ColaboraAPS-Cor.png" alt="Logo ColaboraAPS" class="logo-img">
+        <h1>III Encontro Nacional</h1>
+        <p><b>Brasília</b> - 06 a 08 de Maio de 2026</p>
+        <p style="font-size: 0.95rem; font-weight: bold; color: var(--cor-verde); margin-top: 8px;">
+            📍 Kubistchek Plaza Hotel (SHN, Q. 2 BL E - Asa Norte, Brasília - DF, 70702-904)<br>
+        </p>
+        <div class="header-buttons">
+            <button id="btn-refresh" onclick="carregarDados()" class="btn-update">🔄 Checar atualizações</button>
+            <button onclick="gerarPDF()" class="btn-update">🖨️ Versão para Impressão</button>
+        </div>
+    </header>
+
+    <nav class="nav-container">
+        <button class="nav-btn active" onclick="filtrarProgramacao('Geral', this)">Programação Completa</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('06/05', this)">06/05 (Qua)</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('07/05', this)">07/05 (Qui)</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('08/05', this)">08/05 (Sex)</button>
+    </nav>
+
+    <div class="container" id="conteudo-programacao">
+        <div class="loading">⏳ Carregando programação...</div>
+    </div>
+
+    <div id="pdf-template"></div>
+
+    <footer><p>Programação sujeita a alterações.</p></footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <script>
+        // =====================================================================
+        // CONFIGURAÇÃO: Atualize a URL abaixo após publicar a planilha no Google Sheets
+        // (Arquivo > Compartilhar > Publicar na web > CSV)
+        // =====================================================================
+        const URL_DO_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-cW3Clnc-px1WzZWNhLbEbBVoAjqQTzJLXAWQbu1NMBwZG329JeZpVcGQe5X8Nfd1YNzfGlugBEea/pub?gid=0&single=true&output=csv";
+
+        let dadosDoEvento = [];
+
+        // =====================================================================
+        // MAPA DE CORES DAS TAGS (editável)
+        // Para adicionar uma nova categoria, basta incluir uma linha aqui.
+        // Se o tipo não estiver no mapa, uma cor é gerada automaticamente.
+        // =====================================================================
+        const CORES_TIPOS = {
+            'plenaria':                      '#09747f',
+            'conversatorio':                 '#1565c0',
+            'oficina-grupos-simultaneos':    '#ff6d00',
+            'atividade-culturalimersiva':    '#ad1457',
+            'atividade-externa':             '#00838f',
+            'convivencia':                   '#f57f17',
+            'alimentacao':                   '#757575',
+            'livre':                         '#9e9d24',
+            'reuniao':                       '#0277bd',
+        };
+
+        function normalizarTipo(tipo) {
+            if (!tipo) return "padrao";
+            return tipo.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, '-').replace(/[^\w\-]+/g, '');
+        }
+
+        function getCorTipo(tipo) {
+            const chave = normalizarTipo(tipo);
+            if (CORES_TIPOS[chave]) return CORES_TIPOS[chave];
+            // Gera cor determinística para tipos não mapeados
+            let hash = 0;
+            for (let i = 0; i < chave.length; i++) {
+                hash = chave.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const h = Math.abs(hash) % 360;
+            return `hsl(${h}, 55%, 40%)`;
+        }
+
+        function carregarDados() {
+            const btn = document.getElementById('btn-refresh');
+            if (btn) btn.innerText = "⏳ Atualizando...";
+
+            const timestamp = new Date().getTime();
+            const urlSemCache = URL_DO_CSV + "&t=" + timestamp;
+
+            Papa.parse(urlSemCache, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    dadosDoEvento = results.data;
+                    const botaoAtivo = document.querySelector('.nav-btn.active');
+                    let dia = 'Geral';
+                    if (botaoAtivo) {
+                        if (botaoAtivo.innerText.includes('06')) dia = '06/05';
+                        else if (botaoAtivo.innerText.includes('07')) dia = '07/05';
+                        else if (botaoAtivo.innerText.includes('08')) dia = '08/05';
+                    }
+                    filtrarProgramacao(dia);
+                    if (btn) btn.innerText = "🔄 Checar atualizações";
+                }
+            });
+        }
+
+        function filtrarProgramacao(diaSelecionado, botaoClicado) {
+            const container = document.getElementById('conteudo-programacao');
+            if (botaoClicado) {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                botaoClicado.classList.add('active');
+            }
+            container.innerHTML = "";
+            const eventosFiltrados = dadosDoEvento.filter(item =>
+                diaSelecionado === 'Geral' || (item.Dia && item.Dia.includes(diaSelecionado))
+            );
+
+            eventosFiltrados.forEach(evento => {
+                const cor = getCorTipo(evento.Tipo);
+
+                let htmlDia = diaSelecionado === 'Geral'
+                    ? `<span style="font-size:0.8rem; background:#eee; padding:2px 6px; border-radius:4px; margin-right:5px;">📅 ${evento.Dia}</span>`
+                    : "";
+
+                let htmlConvidados = evento.Convidados
+                    ? `<div class="card-convidados">${evento.Convidados}</div>`
+                    : "";
+
+                let htmlDetalhes = evento.Observacoes
+                    ? `<details><summary>Ver </summary><div class="detalhes-texto">${evento.Observacoes}</div></details>`
+                    : "";
+
+                container.innerHTML += `
+                    <div class="card" style="border-left-color: ${cor};">
+                        <div class="card-header">
+                            <div>${htmlDia}<span class="card-time">⏰ ${evento.Hora}</span></div>
+                            <span class="card-tag" style="background-color: ${cor};">${evento.Tipo}</span>
+                        </div>
+                        <div class="card-body">
+                            <h3 style="margin: 0; color: var(--cor-azul)">${evento.Atividade}</h3>
+                            <span class="card-location">📍 ${evento.Local}</span>
+                            ${htmlConvidados}
+                            ${htmlDetalhes}
+                        </div>
+                    </div>`;
+            });
+        }
+
+        // Função auxiliar: agrupa eventos consecutivos com mesmo Hora+Tipo
+        function agruparEventos(eventosDia) {
+            const eventosAgrupados = [];
+            let grupoAtual = null;
+            eventosDia.forEach(ev => {
+                if (grupoAtual && grupoAtual.Hora === ev.Hora && grupoAtual.Tipo === ev.Tipo) {
+                    grupoAtual.atividades.push({ Atividade: ev.Atividade, Local: ev.Local, Convidados: ev.Convidados });
+                } else {
+                    if (grupoAtual) eventosAgrupados.push(grupoAtual);
+                    grupoAtual = {
+                        Hora: ev.Hora,
+                        Tipo: ev.Tipo,
+                        atividades: [{ Atividade: ev.Atividade, Local: ev.Local, Convidados: ev.Convidados }]
+                    };
+                }
+            });
+            if (grupoAtual) eventosAgrupados.push(grupoAtual);
+            return eventosAgrupados;
+        }
+
+        // Função auxiliar: gera HTML de uma coluna de dia
+        function gerarColunaDia(dia, titulo) {
+            const eventosDia = dadosDoEvento.filter(item => item.Dia && item.Dia.includes(dia));
+            const eventosAgrupados = agruparEventos(eventosDia);
+
+            let html = `
+                <h2 style="font-size: 13.5px; margin: 0; color: #1e5631; border-bottom: 2px solid #e67e22; padding-bottom: 3px; text-transform: uppercase; text-align: center; letter-spacing: 0.5px;">
+                    ${titulo}
+                </h2>
+                <div style="display: flex; flex-direction: column; gap: 2.5mm;">`;
+
+            eventosAgrupados.forEach((grupo, index) => {
+                const isLast = index === eventosAgrupados.length - 1;
+                const borderStyle = isLast ? 'none' : '1px solid #dcdde1';
+                const corTipo = getCorTipo(grupo.Tipo);
+
+                html += `
+                    <div class="pdf-item" style="padding-bottom: 2.5mm; border-bottom: ${borderStyle};">
+                        <b style="font-size: 11px; color: ${corTipo}; display: block; margin-bottom: 3px; text-transform: capitalize;">${grupo.Hora} - ${grupo.Tipo}</b>`;
+
+                grupo.atividades.forEach((ativ, ativIndex) => {
+                    const isLastAtiv = ativIndex === grupo.atividades.length - 1;
+                    const margemInferior = isLastAtiv ? '0' : '1.8mm';
+
+                    let htmlConvidadosPdf = '';
+                    if (ativ.Convidados) {
+                        htmlConvidadosPdf = `<span style="font-size: 8.5px; color: #555; display: block; margin-top: 1px; font-style: italic;">${ativ.Convidados}</span>`;
+                    }
+
+                    html += `
+                        <div style="margin-bottom: ${margemInferior};">
+                            <p style="font-size: 10.5px; margin: 0 0 1.5px 0; line-height: 1.3; color: #2c3e50; font-weight: 500;">${ativ.Atividade}</p>
+                            ${htmlConvidadosPdf}
+                            <span style="font-size: 9.5px; color: #7f8c8d; display: flex; align-items: center; gap: 2px;">
+                               <span style="font-size: 8px;">📍</span> ${ativ.Local}
+                            </span>
+                        </div>`;
+                });
+
+                html += `</div>`;
+            });
+            html += `</div>`;
+            return html;
+        }
+
+        function gerarPDF() {
+            const tempArea = document.getElementById('pdf-template');
+            tempArea.style.display = "block";
+            tempArea.style.width = "200mm";
+            tempArea.style.height = "285mm";
+            tempArea.style.boxSizing = "border-box";
+            tempArea.style.overflow = "hidden";
+            tempArea.style.backgroundColor = "#ffffff";
+            tempArea.style.margin = "0";
+            tempArea.style.padding = "0";
+
+            let colunasHTML = `
+            <div style="text-align:center; height: 22mm; display: flex; align-items: center; justify-content: center;">
+                <img src="header.png" alt="Cabeçalho ColaboraAPS" style="max-height: 95%; max-width: 85%; object-fit: contain;" crossorigin="anonymous">
+            </div>
+
+            <div style="height: 1.5px; background-color: #ff6d00; width: 100%; margin: 1.5mm 0; border-radius: 2px;"></div>
+
+            <div style="text-align:center; height: 10mm; display: flex; align-items: center; justify-content: center; margin-bottom: 2mm;">
+                <p style="font-size: 10px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3;">
+                      📍 Kubistchek Plaza Hotel (SHN, Q. 2 BL E - Asa Norte, Brasília - DF, 70702-904)<br>
+                </p>
+            </div>
+
+            <!-- Layout: Coluna esquerda (Dia 1 = 50%) | Coluna direita (Dias 2 e 3 empilhados = 50%) -->
+            <div style="display: flex; flex-direction: row; gap: 4mm; height: calc(100% - 38mm); align-items: stretch;">
+
+                <!-- COLUNA ESQUERDA: 06/05 (altura total) -->
+                <div class="pdf-col" style="width: 50%; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
+                    ${gerarColunaDia('06/05', '06/05 (QUA)')}
+                </div>
+
+                <!-- COLUNA DIREITA: 07/05 em cima, 08/05 embaixo -->
+                <div style="width: 50%; display: flex; flex-direction: column; gap: 4mm;">
+                    <div class="pdf-col" style="flex: 1; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
+                        ${gerarColunaDia('07/05', '07/05 (QUI)')}
+                    </div>
+                    <div class="pdf-col" style="flex: 0 0 auto; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
+                        ${gerarColunaDia('08/05', '08/05 (SEX)')}
+                    </div>
+                </div>
+
+            </div>`;
+
+            tempArea.innerHTML = colunasHTML;
+
+            const opt = {
+                margin: [5, 5, 0, 5],
+                filename: 'Programacao_III_Encontro_ColaboraAPS.pdf',
+                image: { type: 'jpeg', quality: 1.0 },
+                html2canvas: { scale: 3, useCORS: true, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(tempArea).save().then(() => {
+                tempArea.style.display = "none";
+                tempArea.style.width = "";
+                tempArea.style.height = "";
+                tempArea.style.overflow = "";
+            });
+        }
+
+        carregarDados();
+        // Atualiza automaticamente a cada 5 minutos
+        setInterval(carregarDados, 5 * 60 * 1000);
+    </script>
+</body>
+</html>
