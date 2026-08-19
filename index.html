@@ -171,9 +171,9 @@
 
     <nav class="nav-container">
         <button class="nav-btn active" onclick="filtrarProgramacao('Geral', this)">Programação Completa</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('06/05', this)">06/05 (Qua)</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('07/05', this)">07/05 (Qui)</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('08/05', this)">08/05 (Sex)</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('24/08', this)">24/08 (Seg)</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('25/08', this)">25/08 (Ter)</button>
+        <button class="nav-btn" onclick="filtrarProgramacao('26/08', this)">26/08 (Qua)</button>
     </nav>
 
     <div class="container" id="conteudo-programacao">
@@ -246,9 +246,9 @@
                     const botaoAtivo = document.querySelector('.nav-btn.active');
                     let dia = 'Geral';
                     if (botaoAtivo) {
-                        if (botaoAtivo.innerText.includes('06')) dia = '06/05';
-                        else if (botaoAtivo.innerText.includes('07')) dia = '07/05';
-                        else if (botaoAtivo.innerText.includes('08')) dia = '08/05';
+                        if (botaoAtivo.innerText.includes('24')) dia = '24/08';
+                        else if (botaoAtivo.innerText.includes('25')) dia = '25/08';
+                        else if (botaoAtivo.innerText.includes('26')) dia = '26/08';
                     }
                     filtrarProgramacao(dia);
                     if (btn) btn.innerText = "🔄 Checar atualizações";
@@ -374,37 +374,31 @@
             tempArea.style.margin = "0";
             tempArea.style.padding = "0";
 
-            let colunasHTML = `
+           let colunasHTML = `
             <div style="text-align:center; height: 22mm; display: flex; align-items: center; justify-content: center;">
                 <img src="header.png" alt="Cabeçalho ColaboraAPS" style="max-height: 95%; max-width: 85%; object-fit: contain;" crossorigin="anonymous">
             </div>
-
             <div style="height: 1.5px; background-color: #ff6d00; width: 100%; margin: 1.5mm 0; border-radius: 2px;"></div>
-
             <div style="text-align:center; height: 10mm; display: flex; align-items: center; justify-content: center; margin-bottom: 2mm;">
                 <p style="font-size: 10px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3;">
                       📍 Kubistchek Plaza Hotel (SHN, Q. 2 BL E - Asa Norte, Brasília - DF, 70702-904)<br>
                 </p>
             </div>
-
             <!-- Layout: Coluna esquerda (Dia 1 = 50%) | Coluna direita (Dias 2 e 3 empilhados = 50%) -->
             <div style="display: flex; flex-direction: row; gap: 4mm; height: calc(100% - 38mm); align-items: stretch;">
-
-                <!-- COLUNA ESQUERDA: 06/05 (altura total) -->
+                <!-- COLUNA ESQUERDA: 24/08 (altura total) -->
                 <div class="pdf-col" style="width: 50%; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
-                    ${gerarColunaDia('06/05', '06/05 (QUA)')}
+                    ${gerarColunaDia('24/08', '24/08 (SEG)')}
                 </div>
-
-                <!-- COLUNA DIREITA: 07/05 em cima, 08/05 embaixo -->
+                <!-- COLUNA DIREITA: 25/08 em cima, 26/08 embaixo -->
                 <div style="width: 50%; display: flex; flex-direction: column; gap: 4mm;">
                     <div class="pdf-col" style="flex: 1; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
-                        ${gerarColunaDia('07/05', '07/05 (QUI)')}
+                        ${gerarColunaDia('25/08', '25/08 (TER)')}
                     </div>
                     <div class="pdf-col" style="flex: 0 0 auto; padding: 3mm 2.5mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2.5mm;">
-                        ${gerarColunaDia('08/05', '08/05 (SEX)')}
+                        ${gerarColunaDia('26/08', '26/08 (QUA)')}
                     </div>
                 </div>
-
             </div>`;
 
             tempArea.innerHTML = colunasHTML;
