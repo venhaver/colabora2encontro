@@ -375,8 +375,6 @@
             tempArea.style.padding = "0";
 
           let colunasHTML = `
-            <div style="text-align:center; height: 22mm; display: flex; align-items: center; justify-content: center;">
-                <img src="header.png" alt="Cabeçalho ColaboraAPS" style="max-height: 95%; max-width: 85%; object-fit: contain;" crossorigin="anonymous">
             </div>
             <div style="height: 1.5px; background-color: #ff6d00; width: 100%; margin: 1.5mm 0; border-radius: 2px;"></div>
             <div style="text-align:center; height: 14mm; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 2mm;">
@@ -388,7 +386,7 @@
                 </p>
             </div>
             <!-- Layout: 3 colunas iguais, uma para cada dia -->
-            <div style="display: flex; flex-direction: row; gap: 3mm; height: calc(100% - 42mm); align-items: stretch;">
+            <div style="display: flex; flex-direction: row; gap: 3mm; height: calc(100% - 20mm); align-items: stretch;">
                 <div class="pdf-col" style="width: 33.33%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
                     ${gerarColunaDia('24/08', '24/08 (SEG)')}
                 </div>
