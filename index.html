@@ -160,10 +160,12 @@
         <img src="https://colaboraaps.ensp.fiocruz.br/wp-content/uploads/2025/10/source_Logo-ColaboraAPS-Cor.png" alt="Logo ColaboraAPS" class="logo-img">
         <h1>I Encontro Nacional - Ciclo 2</h1>
         <p><b>Rio de Janeiro</b> - 24 a 26 de agosto de 2026</p>
-        <p style="font-size: 0.95rem; font-weight: bold; color: var(--cor-verde); margin-top: 8px;">
-            📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ<br>
-            📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
-        </p>
+        <p style="font-size: 0.9rem; font-weight: bold; color: var(--cor-verde); margin: 8px 0 0 0; line-height: 1.6;">
+    📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ
+</p>
+<p style="font-size: 0.9rem; font-weight: bold; color: var(--cor-verde); margin: 0;">
+    📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
+</p>
         <div class="header-buttons">
             <button id="btn-refresh" onclick="carregarDados()" class="btn-update">🔄 Checar atualizações</button>
             <button onclick="gerarPDF()" class="btn-update">🖨️ Versão para Impressão</button>
@@ -377,16 +379,17 @@
 
           let colunasHTML = `
             </div>
-            <div style="height: 1.5px; background-color: #ff6d00; width: 100%; margin: 1.5mm 0; border-radius: 2px;"></div>
-            <div style="text-align:center; height: 14mm; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 2mm;">
-                <p style="font-size: 11px; font-weight: bold; color: #09747f; margin: 0 0 2px 0; line-height: 1.3;">
-                      I Encontro Nacional Ciclo 2 Rede Colabora APS
-                </p>
-                <p style="font-size: 10px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3;">
-                      📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ
-                      📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
-                </p>
-            </div>
+           <div style="text-align:center; height: 13mm; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 1mm; width: 100%;">
+    <p style="font-size: 10px; font-weight: bold; color: #09747f; margin: 0 0 2px 0; line-height: 1.2; width: 100%; display: block;">
+          I Encontro Nacional Ciclo 2 Rede Colabora APS
+    </p>
+    <p style="font-size: 7px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3; width: 100%; display: block;">
+          📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ
+    </p>
+    <p style="font-size: 7px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3; width: 100%; display: block;">
+          📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
+    </p>
+</div>
             <!-- Layout: 3 colunas iguais, uma para cada dia -->
             <div style="display: flex; flex-direction: row; gap: 3mm; height: calc(100% - 20mm); align-items: stretch;">
                 <div class="pdf-col" style="width: 33.33%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
