@@ -158,25 +158,17 @@
 
     <header>
         <img src="https://colaboraaps.ensp.fiocruz.br/wp-content/uploads/2025/10/source_Logo-ColaboraAPS-Cor.png" alt="Logo ColaboraAPS" class="logo-img">
-        <h1>I Encontro Nacional - Ciclo 2</h1>
-        <p><b>Rio de Janeiro</b> - 24 a 26 de agosto de 2026</p>
-        <p style="font-size: 0.9rem; font-weight: bold; color: var(--cor-verde); margin: 8px 0 0 0; line-height: 1.6;">
-    📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ
-</p>
-<p style="font-size: 0.9rem; font-weight: bold; color: var(--cor-verde); margin: 0;">
-    📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
-</p>
+        <h1 id="titulo-evento"></h1>
+        <p id="subtitulo-evento"></p>
+        <div id="locais-evento" style="margin-top: 8px;"></div>
         <div class="header-buttons">
             <button id="btn-refresh" onclick="carregarDados()" class="btn-update">🔄 Checar atualizações</button>
             <button onclick="gerarPDF()" class="btn-update">🖨️ Versão para Impressão</button>
         </div>
     </header>
 
-    <nav class="nav-container">
-        <button class="nav-btn active" onclick="filtrarProgramacao('Geral', this)">Programação Completa</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('24/08', this)">24/08 (Seg)</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('25/08', this)">25/08 (Ter)</button>
-        <button class="nav-btn" onclick="filtrarProgramacao('26/08', this)">26/08 (Qua)</button>
+    <nav class="nav-container" id="nav-dias">
+        <button class="nav-btn active" data-dia="Geral" onclick="filtrarProgramacao('Geral', this)">Programação Completa</button>
     </nav>
 
     <div class="container" id="conteudo-programacao">
@@ -192,10 +184,49 @@
 
     <script>
         // =====================================================================
-        // CONFIGURAÇÃO: Atualize a URL abaixo após publicar a planilha no Google Sheets
-        // (Arquivo > Compartilhar > Publicar na web > CSV)
+        // CONFIGURAÇÃO DO ENCONTRO — para um novo encontro, edite SÓ este bloco
         // =====================================================================
+        const EVENTO = {
+            titulo:      "II Encontro Nacional - Ciclo 2",
+            tituloPdf:   "II Encontro Nacional Ciclo 2 Rede ColaboraAPS",
+            cidade:      "Brasília",
+            periodo:     "02 a 04 de dezembro de 2026",
+            // Um item por local (aparece no topo da página e do PDF).
+            // Ex.: "Nome do local - Endereço completo, Brasília - DF"
+            locais: [
+            ],
+            // Um item por dia. "data" deve bater com a coluna "Dia" da planilha.
+            dias: [
+                { data: "02/12", semana: "Qua" },
+                { data: "03/12", semana: "Qui" },
+                { data: "04/12", semana: "Sex" },
+            ],
+            arquivoPdf:  "Programacao_II_Encontro_Ciclo2_ColaboraAPS.pdf",
+        };
+
+        // Planilha Google publicada como CSV
+        // (Arquivo > Compartilhar > Publicar na web > CSV)
         const URL_DO_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTPaIDcokIoPh45h50-Zj2e2tHiLTNNL0uyKxN-ME0tdQQfLU7HSczGEb7dETopOQ/pub?output=csv";
+
+        // Monta cabeçalho e navegação a partir da configuração
+        function montarCabecalho() {
+            document.title = `Programação - ${EVENTO.titulo} Rede ColaboraAPS`;
+            document.getElementById('titulo-evento').textContent = EVENTO.titulo;
+            document.getElementById('subtitulo-evento').innerHTML = `<b>${EVENTO.cidade}</b> - ${EVENTO.periodo}`;
+            document.getElementById('locais-evento').innerHTML = EVENTO.locais.map(l =>
+                `<p style="font-size: 0.9rem; font-weight: bold; color: var(--cor-verde); margin: 0; line-height: 1.6;">📍 ${l}</p>`
+            ).join('');
+            const nav = document.getElementById('nav-dias');
+            EVENTO.dias.forEach(d => {
+                const b = document.createElement('button');
+                b.className = 'nav-btn';
+                b.dataset.dia = d.data;
+                b.textContent = `${d.data} (${d.semana})`;
+                b.onclick = function() { filtrarProgramacao(d.data, this); };
+                nav.appendChild(b);
+            });
+        }
+        montarCabecalho();
 
         let dadosDoEvento = [];
 
@@ -247,12 +278,7 @@
                 complete: function(results) {
                     dadosDoEvento = results.data;
                     const botaoAtivo = document.querySelector('.nav-btn.active');
-                    let dia = 'Geral';
-                    if (botaoAtivo) {
-                        if (botaoAtivo.innerText.includes('24')) dia = '24/08';
-                        else if (botaoAtivo.innerText.includes('25')) dia = '25/08';
-                        else if (botaoAtivo.innerText.includes('26')) dia = '26/08';
-                    }
+                    const dia = botaoAtivo ? botaoAtivo.dataset.dia : 'Geral';
                     filtrarProgramacao(dia);
                     if (btn) btn.innerText = "🔄 Checar atualizações";
                 }
@@ -370,37 +396,30 @@ function gerarColunaDia(dia, titulo) {
             tempArea.style.margin = "0";
             tempArea.style.padding = "0";
 
-          let colunasHTML = `
+            const larguraCol = (100 / EVENTO.dias.length).toFixed(2);
+            const locaisPdf = EVENTO.locais.map(l =>
+                `<p style="font-size: 9px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3; width: 100%; display: block;">📍 ${l}</p>`
+            ).join('');
+            const colunas = EVENTO.dias.map(d => `
+                <div class="pdf-col" style="width: ${larguraCol}%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
+                    ${gerarColunaDia(d.data, `${d.data} (${d.semana.toUpperCase()})`)}
+                </div>`).join('');
+
+            let colunasHTML = `
+            <div style="text-align:center; height: 13mm; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 1mm; width: 100%;">
+                <p style="font-size: 13px; font-weight: bold; color: #09747f; margin: 0 0 2px 0; line-height: 1.2; width: 100%; display: block;">${EVENTO.tituloPdf}</p>
+                ${locaisPdf}
             </div>
-           <div style="text-align:center; height: 13mm; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 1mm; width: 100%;">
-   <p style="font-size: 13px; font-weight: bold; color: #09747f; margin: 0 0 2px 0; line-height: 1.2; width: 100%; display: block;">
-      I Encontro Nacional Ciclo 2 Rede ColaboraAPS
-</p>
-<p style="font-size: 9px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3; width: 100%; display: block;">
-      📍 24/08 - ENSP - Rua Leopoldo Bulhões, 1.480 - Manguinhos, Rio de Janeiro - RJ
-</p>
-<p style="font-size: 9px; font-weight: bold; color: #1e5631; margin: 0; line-height: 1.3; width: 100%; display: block;">
-      📍 25 e 26/08 - Hotel Windsor Flórida - Rua Ferreira Viana, 81 - Flamengo, Rio de Janeiro
-</p>
-</div>
-            <!-- Layout: 3 colunas iguais, uma para cada dia -->
+            <!-- Layout: colunas iguais, uma para cada dia -->
             <div style="display: flex; flex-direction: row; gap: 3mm; height: calc(100% - 20mm); align-items: stretch;">
-                <div class="pdf-col" style="width: 33.33%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
-                    ${gerarColunaDia('24/08', '24/08 (SEG)')}
-                </div>
-                <div class="pdf-col" style="width: 33.33%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
-                    ${gerarColunaDia('25/08', '25/08 (TER)')}
-                </div>
-                <div class="pdf-col" style="width: 33.33%; min-height: 0; overflow: hidden; padding: 2.5mm 2mm; background-color: #f9fbfb; border: 1px solid #e0e6ed; border-radius: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2mm;">
-                    ${gerarColunaDia('26/08', '26/08 (QUA)')}
-                </div>
+                ${colunas}
             </div>`;
 
             tempArea.innerHTML = colunasHTML;
 
             const opt = {
                 margin: [5, 5, 0, 5],
-                filename: 'Programacao_III_Encontro_ColaboraAPS.pdf',
+                filename: EVENTO.arquivoPdf,
                 image: { type: 'jpeg', quality: 1.0 },
                 html2canvas: { scale: 3, useCORS: true, letterRendering: true },
                 jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
